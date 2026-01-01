@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>パドックEV（MVP）</title>
+  <meta name="theme-color" content="#111827" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="app-header">
+  <div class="title">パドックEV（MVP）</div>
+  <div class="sub">端末内保存 / 相対EV（あなた÷市場） / 3連複10点</div>
+</header>
+
+<main class="container">
+  <!-- HOME -->
+  <section id="view-home" class="view active">
+    <div class="card">
+      <h2>レース一覧</h2>
+
+      <div class="row">
+        <label>日付</label>
+        <input id="new-date" type="date" />
+      </div>
+      <div class="row">
+        <label>競馬場</label>
+        <input id="new-track" type="text" placeholder="例：中山" />
+      </div>
+      <div class="row">
+        <label>R番号</label>
+        <input id="new-rno" type="number" min="1" max="12" placeholder="例：11" />
+      </div>
+      <div class="row">
+        <label>レース予算(円)</label>
+        <input id="new-budget" type="number" min="0" step="100" value="1000" />
+      </div>
+
+      <button id="btn-create" class="primary">レースを作成</button>
+      <div class="hint">キー：日付＋競馬場＋R番号（例：2026-01-01_中山_11）</div>
+    </div>
+
+    <div class="card">
+      <h2>履歴</h2>
+      <div id="race-list" class="list"></div>
+    </div>
+  </section>
+
+  <!-- RACE -->
+  <section id="view-race" class="view">
+    <div class="card">
+      <div class="row between">
+        <h2 id="race-title">レース</h2>
+        <button id="btn-back-home" class="ghost">ホームへ</button>
+      </div>
+
+      <div class="grid2">
+        <div class="mini">
+          <div class="k">上位N（固定）</div>
+          <div class="v" id="top-n">5</div>
+        </div>
+        <div class="mini">
+          <div class="k">評価重み</div>
+          <div class="v" id="weights-label">毛艶4 / 落ち着き4 / 筋肉2</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>レース予算(円)</label>
+        <input id="race-budget" type="number" min="0" step="100" />
+      </div>
+
+      <details class="mt8">
+        <summary>評価項目（編集可・端末内保存）</summary>
+        <div id="criteria-editor"></div>
+        <button id="btn-add-criterion" class="secondary mt8">項目を追加</button>
+      </details>
+
+      <div class="divider"></div>
+
+      <h3>出走馬（単勝オッズ）</h3>
+      <div class="row inline">
+        <input id="horse-no" type="number" min="1" placeholder="馬番" />
+        <input id="horse-name" type="text" placeholder="馬名" />
+        <input id="horse-odds" type="number" min="1.0" step="0.1" placeholder="単勝オッズ(例 3.4)" />
+        <button id="btn-add-horse" class="secondary">追加</button>
+      </div>
+
+      <div id="horse-table"></div>
+
+      <div class="row mt12">
+        <button id="btn-calc" class="primary">買い目を計算</button>
+        <button id="btn-clear" class="danger">このレースを削除</button>
+      </div>
+    </div>
+
+    <!-- BETS -->
+    <div class="card">
+      <h2>買い目（3連複 10点）</h2>
+      <div class="hint">
+        3連複オッズなし前提：<b>相対EV = あなたの確率 ÷ 市場の確率（単勝由来）</b>。
+        相対EV &gt; 1.05 を買い候補。金額は簡易ケリー（上限あり）。
+      </div>
+      <div id="bets-area"></div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="card">
+      <h2>結果入力（任意）</h2>
+      <div class="row">
+        <label>的中（このレースで当たった？）</label>
+        <select id="result-hit">
+          <option value="no">いいえ</option>
+          <option value="yes">はい</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>払戻合計(円)</label>
+        <input id="result-payout" type="number" min="0" step="10" value="0" />
+      </div>
+      <div class="row">
+        <label>投資合計(円)（自動入力も可）</label>
+        <input id="result-stake" type="number" min="0" step="10" value="0" />
+      </div>
+      <button id="btn-save-result" class="secondary">結果を保存</button>
+      <div id="result-summary" class="mt8"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div>Tips: iPhoneでも使うなら「共有」→「ホーム画面に追加」でPWA化。</div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));
+  }
+</script>
+</body>
+</html>
